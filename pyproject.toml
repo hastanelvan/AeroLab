@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aerolab"
 version = "0.1.0"
-description = "Two-dimensional NACA four-digit airfoil and panel geometry"
+description = "NACA four-digit geometry and two-dimensional Hess–Smith potential flow"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.24"]

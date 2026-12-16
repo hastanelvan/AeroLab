@@ -1,39 +1,56 @@
 # AeroLab
 
-**B1 · Two-dimensional geometry** generates closed NACA four-digit airfoils and
-straight panels using NumPy. This is an independent engineering portfolio project.
-Later milestones cover the Hess–Smith source/vortex solver, aerodynamic
-coefficients, XFOIL comparisons, a Streamlit UI, ANSYS/CAD integration and
-executable packaging.
+AeroLab generates closed NACA four-digit sections and solves steady 2D
+incompressible potential flow with an independently implemented Hess–Smith
+source/vortex panel method. The numerical package uses only NumPy.
 
-## Reproduce B1
+```python
+from aerolab import NACA4, solve
+
+result = solve(NACA4("2412", chord=1.0), alpha_deg=4, speed=1.0, n_panels=80)
+print(result.cl, result.cm_c4, result.diagnostics)
+```
+
+The [solver notes](docs/solver.md) define the inputs, outputs and signs.
+The [verification results](docs/verification.md) cover analytical and numerical
+checks. Pressure drag is a signed numerical residual. The model cannot predict
+viscous drag, separation or stall. External accuracy studies, XFOIL comparisons,
+a UI, CAD integration and executable packaging remain future work.
+
+## Install and check
 
 Run from the AeroLab root in PowerShell. The package declares Python 3.11+.
 The numerical tests ran on Windows with CPython 3.14.10 and 3.15.2, NumPy 2.5.5
 and pytest 9.2.0. The plots and quality checks used CPython 3.15.2,
 Matplotlib 3.11.2 and Ruff 0.17.6. The installs used pip 26.2.2 and
-setuptools 84.2.1. The checks below use a regular wheel installation.
-Reinstall after editing `src/`.
+setuptools 84.2.1. Create the environment only if it is missing.
 
 ```powershell
-py -3.15 -m venv .venv
+if (!(Test-Path .venv)) { py -3.15 -m venv .venv }
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
-& $python -m pip install ".[dev,plot]"
-Push-Location ..
-try {
-    & $python -I -c "import sys, aerolab; assert 'matplotlib' not in sys.modules; print(aerolab.__file__)"
-} finally { Pop-Location }
+& $python -m pip install -e ".[dev,plot]"
+& $python -I -c "import aerolab; print(aerolab.__file__)"
 & $python -m pytest -q
 & $python -m ruff check .
 & $python -m ruff format --check .
 & $python -m pip check
 ```
 
-For a NumPy-only installation, use `& $python -m pip install .` in a fresh
-environment. The `dev` extra adds pytest and Ruff. Only the example needs
-the `plot` extra.
+For an offline install with cached wheels, add `--no-index --find-links .\build\wheels`
+to the pip command. For a NumPy-only installation use `& $python -m pip install .`
+in a fresh environment. The `dev` extra adds pytest and Ruff. Only the examples
+need the `plot` extra.
 
-Generate both examples with one command after installation.
+## B2 · Pressure and loads
+
+```powershell
+.\.venv\Scripts\python.exe examples\benchmarks.py
+```
+
+This writes the five baseline cases, two pressure plots and the +4° refinement
+series to `build/b2-benchmarks/`. See the [CSV schemas](docs/verification.md#exports).
+
+## B1 · Geometry
 
 ```powershell
 .\.venv\Scripts\python.exe examples\geometry.py
