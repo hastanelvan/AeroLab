@@ -21,3 +21,6 @@ tmp/
 *.tmp
 *.swp
 *~
+
+# Keep local Streamlit credentials out of source control.
+.streamlit/secrets.toml
