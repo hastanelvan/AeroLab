@@ -35,7 +35,7 @@ class Solution:
     signed integration residual. The surface arrays are read-only.
     """
 
-    section: NACA4
+    section: NACA4 | None  # Always NACA4 for public solve() calls.
     panels: PanelGeometry
     alpha_deg: float
     speed: float
@@ -107,30 +107,51 @@ def solve(
     speed = _finite_real(speed, "speed")
     if speed <= 0:
         raise ValueError("speed must be positive")
-    alpha = math.radians(alpha_deg)
-    stream = np.array([math.cos(alpha), math.sin(alpha)])
     with np.errstate(over="raise", invalid="raise", divide="raise"):
         panels = build_panels(section.coordinates(n_panels))
-        if not (
-            np.array_equal(panels.endpoints[0], [section.chord, 0])
-            and panels.tangents[0, 0] < 0 < panels.tangents[-1, 0]
-        ):
-            raise ValueError("expected opposing upper and lower trailing-edge panels")
-        return _solve_airfoil(section, panels, alpha_deg, speed, stream)
+    return _solve_airfoil(
+        panels,
+        chord=section.chord,
+        alpha_deg=alpha_deg,
+        speed=speed,
+        trailing_edge=(0, panels.n_panels - 1),
+        section=section,
+    )
 
 
+@np.errstate(over="raise", invalid="raise", divide="raise")
 def _solve_airfoil(
-    section: NACA4, panels: PanelGeometry, alpha_deg: float, speed: float, stream: Array
+    panels: PanelGeometry,
+    *,
+    chord: float,
+    alpha_deg: float,
+    speed: float,
+    trailing_edge: tuple[int, int],
+    section: NACA4 | None = None,
 ) -> Solution:
-    chord = section.chord
+    """Validated inputs in the LE=(0,0), TE=(chord,0) frame, moment at c/4.
+
+    Only internal analytical fixtures omit section. No nose index is assumed.
+    """
+    upper, lower = trailing_edge
+    if not (
+        0 <= upper < panels.n_panels
+        and 0 <= lower < panels.n_panels
+        and (lower + 1) % panels.n_panels == upper
+        and np.array_equal(panels.endpoints[upper], [chord, 0])
+        and panels.tangents[upper, 0] < 0 < panels.tangents[lower, 0]
+    ):
+        raise ValueError("expected opposing upper and lower trailing-edge panels")
+    alpha = math.radians(alpha_deg)
+    stream = np.array([math.cos(alpha), math.sin(alpha)])
     influence = influences(panels)
     # The last column acts on the one shared vortex density, gamma/U.
     normal = np.column_stack((influence.source_n, influence.vortex_n.sum(axis=1)))
     tangent = np.column_stack((influence.source_t, influence.vortex_t.sum(axis=1)))
     free_n = panels.normals @ stream
     free_t = panels.tangents @ stream
-    matrix = np.vstack((normal, tangent[0] + tangent[-1]))
-    rhs = -np.append(free_n, free_t[0] + free_t[-1])
+    matrix = np.vstack((normal, tangent[upper] + tangent[lower]))
+    rhs = -np.append(free_n, free_t[upper] + free_t[lower])
     q, error, condition = _solve_system(matrix, rhs)
 
     vn = free_n + normal @ q
@@ -145,7 +166,7 @@ def _solve_airfoil(
     diagnostics = Diagnostics(
         backward_error=error,
         max_normal_over_u=float(np.max(np.abs(vn))),
-        kutta_over_u=float(vt[0] + vt[-1]),
+        kutta_over_u=float(vt[upper] + vt[lower]),
         condition_2=condition,
         source_flux=float(flux),
         lift_gap=float(abs(cl - cl_circulation)),

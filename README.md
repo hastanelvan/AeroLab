@@ -12,9 +12,10 @@ print(result.cl, result.cm_c4, result.diagnostics)
 ```
 
 The [solver notes](docs/solver.md) define the inputs, outputs and signs.
-The [verification results](docs/verification.md) cover analytical and numerical
-checks. Pressure drag is a signed numerical residual. The model cannot predict
-viscous drag, separation or stall. External accuracy studies, XFOIL comparisons,
+The [B2 checks](docs/verification.md) cover the kernels and boundary conditions.
+The [B3 study](docs/lifting-reference.md) measures lifting accuracy against
+two independent Joukowski solutions. Pressure drag is a signed numerical residual.
+The model cannot predict viscous drag, separation or stall. XFOIL comparisons,
 a UI, CAD integration and executable packaging remain future work.
 
 ## Install and check
@@ -38,8 +39,21 @@ $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 
 For an offline install with cached wheels, add `--no-index --find-links .\build\wheels`
 to the pip command. For a NumPy-only installation use `& $python -m pip install .`
-in a fresh environment. The `dev` extra adds pytest and Ruff. Only the examples
-need the `plot` extra.
+in a fresh environment. The `dev` extra adds pytest and Ruff. The examples
+and study figures need the `plot` extra.
+
+## B3 · Lifting accuracy
+
+```powershell
+.\.venv\Scripts\python.exe -m verification.study
+```
+
+The study writes five CSVs and two plots under `build/b3-verification/`.
+For the two Joukowski cases at +4°, 320 panels gave pressure lift within
+5% and circulation lift within 2%. At 640 panels these fell below 3% and
+1.1%. Peak pressure near the cusp and the small symmetric pitching moment
+remain unreliable. See [panel guidance](docs/lifting-reference.md#panel-guidance)
+for scope and separate NACA refinement results.
 
 ## B2 · Pressure and loads
 
