@@ -1,0 +1,4 @@
+LICENSE text eol=lf
+docs/data/**/*.csv text eol=lf
+docs/data/**/*.dat text eol=lf
+docs/images/*.png binary

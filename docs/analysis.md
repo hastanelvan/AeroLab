@@ -3,7 +3,8 @@
 ## Run a study
 
 Install the [dashboard extra](../README.md#run-the-dashboard) and start
-`python -m streamlit run streamlit_app.py` from the repository root. Open
+`python -m streamlit run streamlit_app.py --server.address 127.0.0.1`
+from the repository root. Open
 http://127.0.0.1:8501. Each view uses the last submitted inputs. Apply
 form edits with **Run analysis** before changing view. **Reset** restores
 NACA 2412 at +4°, 320 panels, 1 m chord and 1 m/s, with 0012 as the

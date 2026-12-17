@@ -1,0 +1,2 @@
+# The sdist builds the numerical package. Repository tests also use checkout files.
+prune tests

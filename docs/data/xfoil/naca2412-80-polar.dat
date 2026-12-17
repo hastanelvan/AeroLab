@@ -1,0 +1,14 @@
+       XFOIL         Version 6.99
+
+ Calculated polar for: AeroLab 2412
+
+ 1 1 Reynolds number fixed          Mach number fixed
+
+ xtrf =   1.000 (top)        1.000 (bottom)
+ Mach =   0.000     Re =     0.000 e 6     Ncrit =   9.000
+
+   alpha    CL        CD       CDp       CM     Top_Xtr  Bot_Xtr
+  ------ -------- --------- --------- -------- -------- --------
+  -4.000  -0.2235   0.00000  -0.00189  -0.0499   0.0000   0.0000
+   0.000   0.2595   0.00000  -0.00161  -0.0555   0.0000   0.0000
+   4.000   0.7412   0.00000  -0.00171  -0.0614   0.0000   0.0000

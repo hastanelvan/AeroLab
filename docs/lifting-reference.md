@@ -20,7 +20,8 @@ measures mesh sensitivity only.
 
 ## Reproduction
 
-Run from the project root with the [development and plotting extras](../README.md#install-and-check).
+See the [distributed results](data/README.md#analytical-reference-and-mesh-sensitivity)
+or run from the project root with the [development and plotting extras](../README.md#studies-and-checks).
 
 ~~~powershell
 .\.venv\Scripts\python.exe -m verification.study
@@ -216,10 +217,9 @@ of about 0.001 in pressure lift matters. The largest 320–640 change was
 in inviscid flow. The NACA closed edge has a finite wedge angle, so the
 Joukowski cusp error bounds should not be transferred to it.
 
-XFOIL was unavailable on this host. No code-to-code or experimental
-comparison was run. The [MIT XFOIL primer](https://web.mit.edu/drela/Public/web/xfoil/xfoil_doc.txt)
-describes a distinct linear-vorticity formulation. A future comparison
-would need matching imported coordinates and a documented paneling policy.
+B3 covered analytical verification and mesh sensitivity. The subsequent
+[matched XFOIL comparison](xfoil.md) and [tunnel comparison](experiment.md)
+address different questions. Neither supplies an exact NACA reference.
 
 ## Files and schema
 

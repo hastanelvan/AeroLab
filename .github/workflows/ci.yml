@@ -1,0 +1,70 @@
+name: AeroLab CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+env:
+  OPENBLAS_NUM_THREADS: "1"
+  OMP_NUM_THREADS: "1"
+  MKL_NUM_THREADS: "1"
+  MPLBACKEND: Agg
+  PYTHONUTF8: "1"
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / CPython ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+        python: ["3.11", "3.14", "3.15"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install application and test dependencies
+        run: python -m pip install ".[dashboard,dev]"
+      - name: Check dependency consistency
+        run: python -m pip check
+      - name: Require dashboard imports
+        run: python -c "from streamlit.testing.v1 import AppTest; import PIL.Image, matplotlib"
+      - name: Run the full suite
+        run: python -m pytest -W error -q -rs
+      - name: Lint and format
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.14'
+        run: |
+          python -m ruff check .
+          python -m ruff format --check .
+      - name: Build sdist and wheel, then check a core-only installation
+        if: matrix.os == 'ubuntu-24.04' && matrix.python == '3.14'
+        shell: bash
+        run: |
+          python -m pip install build
+          python -m build
+          python -m venv "$RUNNER_TEMP/core"
+          core="$RUNNER_TEMP/core/bin/python"
+          "$core" -m pip install dist/*.whl
+          "$core" -m pip check
+          cd "$RUNNER_TEMP"
+          "$core" -I - <<'PY'
+          import sys
+          from importlib import metadata, util
+          from pathlib import Path
+          import aerolab
+          from aerolab import NACA4, solve
+          from aerolab import analysis, exports, field
+
+          assert Path(aerolab.__file__).resolve().is_relative_to(Path(sys.prefix))
+          deps = metadata.requires("aerolab")
+          assert [d for d in deps if ";" not in d] == ["numpy>=1.24"]
+          assert all(util.find_spec(p) is None for p in ("matplotlib", "streamlit", "dashboard"))
+          r = solve(NACA4("2412"), alpha_deg=4, n_panels=80)
+          assert abs(r.cl - 0.7320447842856) < 1e-10
+          PY
