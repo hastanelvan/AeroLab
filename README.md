@@ -1,4 +1,9 @@
 # AeroLab
+[![CI](https://github.com/hastanelvan/AeroLab/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/hastanelvan/AeroLab/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](LICENSE)
+![Python](https://img.shields.io/badge/Python-3.11%2B-blue)
+[![Release](https://img.shields.io/github/v/release/hastanelvan/AeroLab)](https://github.com/hastanelvan/AeroLab/releases/latest)
+![Tests](https://img.shields.io/badge/tests-123%20passed-brightgreen)
 
 AeroLab generates closed NACA four-digit airfoils and solves steady, two-dimensional
 incompressible potential flow with an independently implemented Hess–Smith
